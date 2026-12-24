@@ -1,0 +1,196 @@
+/* 글에 넣는 그림. diagrams.mjs가 만든 HTML과 본문에 직접 넣은 SVG가 함께 쓴다. */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.prose :is(.seq, .bars, .slots, .flow, .boxes, .tree, .steps, .plan) { font-size: .86rem; line-height: 1.5; overflow: visible; }
+:is(.seq, .bars, .slots, .flow, .boxes, .tree, .steps, .plan) :is(ol, ul, li) { list-style: none; margin: 0; padding: 0; }
+.prose :is(.seq, .bars, .slots, .flow, .boxes, .tree, .steps, .plan) li + li { margin-top: 0; }
+.prose :is(.seq, .bars, .slots, .flow, .boxes, .tree, .steps, .plan) code { padding: 0; border: 0; background: none; font-size: .92em; }
+
+/* 시간 순서 */
+.seq .grid { display: grid; grid-template-columns: auto repeat(calc(var(--lanes) * 2), minmax(0, 1fr)); padding-bottom: .75rem; }
+.seq .grid > b { justify-self: center; align-self: end; max-width: calc(100% - .4rem); padding: .3rem .65rem; border: 1px solid var(--soft); border-radius: 6px; background: var(--code); font-weight: 600; text-align: center; line-height: 1.35; }
+.seq ol { display: contents; }
+.seq li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-content: start; padding-top: .9rem; position: relative; }
+.seq time { grid-column: 1; grid-row: 1; padding-right: .6rem; color: var(--soft); font-family: var(--mono); font-size: .92em; }
+.seq .life { justify-self: center; width: 0; border-left: 1px solid var(--soft); opacity: .55; }
+.seq .life.dead { border-left-style: dotted; opacity: .4; }
+.seq .work { justify-self: center; width: 11px; margin-top: .8rem; border: 1px solid var(--accent); border-radius: 3px; background: color-mix(in srgb, var(--accent) 22%, var(--bg)); }
+.seq .work.bad { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 22%, var(--bg)); }
+.seq li > span { position: relative; width: fit-content; padding: 0 .3rem; background: var(--bg); }
+.seq .end { justify-self: end; text-align: right; }
+.seq .center { justify-self: center; text-align: center; }
+.seq .send > span { margin-inline: .5rem; }
+.seq .label { grid-row: 1; }
+.seq .arrow { grid-row: 2; position: relative; margin: .25rem 0; border-top: 1.5px solid var(--ink); }
+.seq .arrow::after { content: ''; position: absolute; top: -5.75px; right: 0; border: 5px solid transparent; border-left: 8px solid var(--ink); border-right: 0; }
+.seq .arrow.back::after { right: auto; left: 0; border-right: 8px solid var(--ink); border-left: 0; }
+.seq .arrow.lost { border-top-style: dashed; margin-right: 45%; }
+.seq .arrow.lost.back { margin: .25rem 0 .25rem 45%; }
+.seq .arrow.lost::after { content: '✕'; top: -.8em; right: -.9em; border: 0; color: var(--bad); font-weight: 700; font-style: normal; }
+.seq .arrow.lost.back::after { left: -.9em; }
+.seq .result { grid-row: 3; font-weight: 600; color: var(--accent); }
+.seq .value { justify-self: center; padding: .1rem .5rem; border: 1px solid var(--accent); border-radius: 1rem; background: var(--code); color: var(--ink); font-family: var(--mono); font-size: .9em; white-space: nowrap; }
+.seq :is(.event, .crash, .restart) > span { padding-inline: 1rem .3rem; }
+.seq :is(.event, .crash, .restart) > .end { padding-inline: .3rem 1rem; }
+.seq :is(.event, .crash, .restart) > span::before { content: ''; position: absolute; top: .4em; left: -4px; width: 7px; height: 7px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--bg); }
+.seq :is(.event, .crash, .restart) > .end::before { left: auto; right: -4px; }
+/* 글의 바탕이 일하는 구간의 막대를 가리지 않게 글을 막대에서 떨어뜨린다. */
+.seq .event > span { margin-left: .5rem; padding-left: .5rem; }
+.seq .event > .end { margin: 0 .5rem 0 0; padding-inline: .3rem .5rem; }
+.seq .event > span::before { left: calc(-.5rem - 4px); }
+.seq .event > .end::before { left: auto; right: calc(-.5rem - 4px); }
+.seq .crash > span { font-weight: 600; color: var(--bad); }
+.seq .crash > span::before { content: '✕'; top: 0; left: -.45em; width: auto; height: auto; border: 0; border-radius: 0; line-height: 1.5; }
+.seq .crash > .end::before { left: auto; right: -.45em; }
+.seq .between { padding-block: 1.3rem .5rem; }
+.seq .between > span { justify-self: center; margin-inline: .75rem; text-align: center; }
+.seq .part { padding-top: 1.4rem; }
+.seq .part > span { grid-column: 1 / -1; width: auto; padding: .3rem 0 0; border-top: 1px solid var(--line); color: var(--soft); font-weight: 600; }
+.seq .strong { color: var(--bad); }
+.seq .strong :is(.label, .result, .event span) { font-weight: 600; color: var(--bad); }
+.seq .strong .arrow { border-color: var(--bad); border-top-width: 2.5px; }
+.seq .strong .arrow::after { top: -6.25px; border-left-color: var(--bad); }
+.seq .strong .arrow.back::after { border-left: 0; border-right-color: var(--bad); }
+.seq .strong > span { font-weight: 600; }
+.seq .strong .value { border-color: var(--bad); color: var(--bad); }
+
+/* 같은 눈금 위의 구간 */
+.bars .grid { position: relative; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .35rem .75rem; }
+.bars .row { display: contents; }
+.bars .row > b { align-self: center; max-width: 11rem; font-weight: 600; }
+.bars p { grid-column: 1 / -1; position: relative; z-index: 1; margin: .7rem 0 0; padding-top: .2rem; background: var(--bg); font-weight: 600; }
+.bars .track { display: grid; position: relative; z-index: 1; min-height: 2.1rem; }
+.bars .track > span { display: flex; align-items: center; justify-content: center; min-width: 5px; padding: .2rem .25rem; border: 1px solid var(--soft); border-radius: 3px; background: var(--code); text-align: center; line-height: 1.3; }
+.bars .a { border-color: var(--series-1) !important; background: color-mix(in srgb, var(--series-1) 22%, var(--bg)) !important; }
+.bars .b { border-color: var(--series-2) !important; background: color-mix(in srgb, var(--series-2) 26%, var(--bg)) !important; }
+.bars .on { border-color: var(--accent) !important; background: color-mix(in srgb, var(--accent) 24%, var(--bg)) !important; }
+.bars .bad { border-color: var(--bad) !important; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--bad) 26%, var(--bg)) 0 5px, color-mix(in srgb, var(--bad) 12%, var(--bg)) 5px 10px) !important; }
+.bars .hit { border-color: var(--accent) !important; background: var(--accent) !important; }
+.bars .off { border-color: var(--line) !important; background: color-mix(in srgb, var(--soft) 18%, var(--bg)) !important; }
+.bars .free { border-style: dashed !important; background: var(--bg) !important; color: var(--soft); }
+.bars .track > span:empty { padding-inline: 0; }
+.bars .text { border-color: transparent !important; background: none !important; justify-content: start !important; padding-left: .6rem !important; text-align: left !important; }
+.bars .marks .track { min-height: 1.6rem; }
+.bars .marks .track > span { position: absolute; bottom: 0; padding: 0 0 0 .35rem; border: 0; background: none; color: var(--soft); white-space: nowrap; }
+.bars .marks .track > .end { padding: 0 .35rem 0 0; }
+.bars .lines { grid-column: 2; grid-row: 1 / span 40; position: absolute; inset: 0; pointer-events: none; }
+.bars .lines i { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--soft); opacity: .7; }
+
+/* 들어갈 것과 자리 */
+.slots h4 { margin: 1.5rem 0 .4rem; font-size: 1em; }
+.slots h4:first-child { margin-top: 0; }
+.slots .row { display: grid; grid-template-columns: 5rem minmax(0, 1fr) 2rem minmax(0, 1.35fr); align-items: center; gap: 0 .75rem; padding: .25rem 0; }
+.slots .row > b { font-weight: 600; }
+.slots .row > i { position: relative; height: 1.7rem; }
+.slots .row:not(.head) > i::before { content: ''; position: absolute; top: 50%; left: 0; right: 6px; border-top: 1.5px solid var(--ink); }
+.slots .row:not(.head) > i::after { content: ''; position: absolute; top: calc(50% - 4.25px); right: 0; border: 5px solid transparent; border-left: 8px solid var(--ink); border-right: 0; }
+.slots .head { color: var(--soft); padding: 0; }
+.slots .head > span:first-of-type { text-align: right; }
+.slots :is(.wait, .run, .places) { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+.slots .wait { justify-content: flex-end; }
+.slots .run { gap: .3rem .75rem; }
+.slots .run p { margin: 0; color: var(--soft); }
+.slots .strong p { color: var(--bad); font-weight: 600; }
+.slots .places { padding: 4px; border: 1px solid var(--soft); border-radius: 6px; }
+.slots [role=img] > span { min-width: 1.65rem; height: 1.65rem; padding: 0 .3rem; display: grid; place-items: center; border: 1px dashed var(--soft); border-radius: 3px; font-weight: 600; font-size: .92em; }
+.slots .a { border: 1px solid var(--series-1) !important; background: color-mix(in srgb, var(--series-1) 22%, var(--bg)); }
+.slots .b { border: 1px solid var(--series-2) !important; background: color-mix(in srgb, var(--series-2) 26%, var(--bg)); }
+
+/* 단계가 이어지는 순서 */
+.flow h4 { margin: 1.4rem 0 .5rem; font-size: 1em; }
+.flow h4:first-child { margin-top: 0; }
+.flow ol { display: flex; align-items: flex-start; }
+.flow .stage { flex: 1 1 0; min-width: 0; text-align: center; }
+.flow .stage > div { display: grid; align-content: center; min-height: 3.1rem; padding: .35rem .4rem; border: 1px solid var(--soft); border-radius: 6px; background: var(--code); line-height: 1.35; }
+.flow .stage span { color: var(--soft); font-size: .94em; }
+.flow .stage p { margin: .4rem 0 0; font-size: .94em; line-height: 1.45; }
+.flow .key > div { border: 2px solid var(--accent); }
+.flow .key p { color: var(--accent); font-weight: 600; }
+.flow .strong > div { border-color: var(--bad); }
+.flow .strong p { color: var(--bad); font-weight: 600; }
+.flow .link { flex: 0 1 auto; min-width: 1.6rem; position: relative; align-self: flex-start; padding: 0 .55rem; height: 3.1rem; display: grid; align-items: center; text-align: center; line-height: 1.25; }
+.flow .link span { padding-bottom: 1.7rem; font-size: .94em; }
+.flow .link span:empty { padding: 0; }
+.flow .link::before { content: ''; position: absolute; top: 50%; left: 3px; right: 9px; border-top: 1.5px solid var(--ink); }
+.flow .link::after { content: ''; position: absolute; top: calc(50% - 4.25px); right: 3px; border: 5px solid transparent; border-left: 8px solid var(--ink); border-right: 0; }
+
+/* 나란히 놓고 견주는 상자 */
+.boxes h4 { margin: 1.4rem 0 .5rem; font-size: 1em; }
+.boxes h4:first-child { margin-top: 0; }
+.boxes ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .6rem; }
+.boxes li { padding: .6rem .75rem; border: 1px solid var(--soft); border-radius: 6px; background: var(--code); }
+.boxes li > b { display: block; font-weight: 600; }
+.boxes li > span { display: block; color: var(--soft); }
+.boxes li > p { margin: .35rem 0 0; }
+/* 이름은 통째로 다음 줄에 넘기고, 상자보다 길 때만 자른다 */
+.boxes code { overflow-wrap: anywhere; }
+.boxes wbr { display: none; }
+.boxes .key { border-color: var(--accent); }
+.boxes .strong { border-color: var(--bad); }
+.boxes .on { color: var(--accent); font-weight: 600; }
+.boxes .bad { color: var(--bad); font-weight: 600; }
+
+/* 인덱스를 찾아 내려가는 길 */
+.tree h4 { margin: 1.8rem 0 .7rem; font-size: 1em; }
+.tree h4:first-child { margin-top: 0; }
+.tree li { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); align-items: end; }
+.tree li > b { font-weight: 600; line-height: 1.4; }
+.tree small { display: block; color: var(--soft); font-size: inherit; font-weight: 400; }
+.tree .links { position: relative; height: 1.9rem; }
+.tree .links svg { width: 100%; min-width: 0; height: calc(100% - 6px); }
+.tree .links path { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.tree .links i { position: absolute; bottom: 0; margin-left: -4.5px; border: 4.5px solid transparent; border-top: 7px solid var(--accent); border-bottom: 0; }
+.tree .blocks { display: grid; }
+.tree .blocks > div { display: flex; align-items: stretch; margin-inline: var(--gap, 3px); border: 1px solid var(--soft); border-radius: 5px; background: var(--code); }
+.tree .blocks span:not(.sr) { flex: 1 1 0; min-width: 0; position: relative; align-content: center; padding: .3rem 0; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tree .blocks span + span:not(.sr) { border-left: 1px solid var(--line); }
+.tree .on { z-index: 1; border-radius: 4px; box-shadow: 0 0 0 1.5px var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--bg)); }
+.tree .bad { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--bad) 26%, var(--bg)) 0 5px, color-mix(in srgb, var(--bad) 10%, var(--bg)) 5px 10px); }
+.tree .blocks:has(.next) { --gap: 9px; }
+.tree .next::before { content: ''; position: absolute; top: 50%; left: calc(var(--gap) * -2 - 1px); width: calc(var(--gap) * 2 - 6px); border-top: 1.5px solid var(--accent); }
+.tree .next::after { content: ''; position: absolute; top: calc(50% - 3.75px); left: -9px; border: 4.5px solid transparent; border-left: 7px solid var(--accent); border-right: 0; }
+
+/* 한 단계씩 올라가는 계단 */
+.steps ol { display: grid; grid-template-columns: repeat(var(--steps), minmax(0, 1fr)); align-items: end; }
+.steps li { min-height: calc(8.2rem + var(--step) * 1.6rem); padding: .55rem .6rem .4rem; border: solid var(--accent); border-width: 2px 0 0 2px; background: linear-gradient(color-mix(in srgb, var(--accent) 12%, var(--bg)), var(--bg)); }
+.steps b { font-weight: 600; }
+.steps p { margin: .35rem 0 0; color: var(--soft); line-height: 1.45; }
+
+/* 실행 계획 */
+.plan ol { padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 6px; background: var(--code); }
+.plan li { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 0 1rem; padding: .2rem 0; }
+.prose .plan li > code { padding-left: calc(var(--depth) * 1.1rem); }
+.plan li > span { color: var(--soft); }
+.plan .strong > * { font-weight: 700; color: var(--bad); }
+
+/* 상자 여섯 개가 옆으로 놓이면 이 폭부터 이름이 상자를 넘는다. */
+@media (max-width: 41rem) {
+  .flow ol { flex-direction: column; align-items: stretch; }
+  .flow .stage { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); align-items: center; gap: 0 .75rem; text-align: left; }
+  .flow .stage > div { grid-row: 1 / span 4; min-height: 2.4rem; text-align: center; }
+  .flow .stage p { grid-column: 2; margin: 0; }
+  .flow .link { height: auto; min-height: 1.7rem; padding: .25rem 0 .25rem 5rem; text-align: left; }
+  .flow .link span { padding: 0; color: var(--soft); }
+  .flow .link::before { top: 2px; bottom: 8px; left: 4.25rem; right: auto; border-top: 0; border-left: 1.5px solid var(--ink); }
+  .flow .link::after { top: auto; bottom: 2px; left: calc(4.25rem - 4.25px); right: auto; border: 5px solid transparent; border-top: 8px solid var(--ink); border-bottom: 0; }
+}
+
+@media (max-width: 34rem) {
+  .prose :is(.seq, .bars, .slots, .flow, .boxes, .tree, .steps, .plan) { font-size: .78rem; }
+  .seq .grid > b { padding-inline: .3rem; }
+  .bars .grid { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
+  .bars .row > b { position: relative; z-index: 1; max-width: none; width: fit-content; margin-top: .5rem; padding-right: .3rem; background: var(--bg); }
+  .bars .lines { grid-column: 1; }
+  .slots .row { grid-template-columns: minmax(0, 1fr) 1.4rem 12.7rem; gap: .15rem .4rem; }
+  .slots .row > b { grid-column: 1 / -1; }
+  .slots .head > b { display: none; }
+  .slots [role=img] > span { min-width: 1.1rem; height: 1.3rem; padding: 0 .2rem; }
+  .slots [role=img] { gap: 2px; }
+  .slots .places { padding: 3px; }
+  .tree li { grid-template-columns: 2.6rem minmax(0, 1fr); }
+  .tree .blocks { --gap: 2px; font-size: .7rem; }
+  .tree .blocks:has(.next) { --gap: 6px; }
+  .steps ol { grid-template-columns: minmax(0, 1fr); }
+  .steps li { min-height: 0; margin-left: calc(var(--step) * .7rem); padding: .45rem .6rem .6rem; }
+  .plan li { grid-template-columns: minmax(0, 1fr); }
+  .plan li > span { padding-left: calc(var(--depth) * 1.1rem); }
+}

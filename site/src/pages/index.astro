@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { getPosts, SITE } from '../site';
+
+const posts = await getPosts();
+---
+<Base>
+  <section class="intro">
+    <h1>{SITE.title}</h1>
+    <p>{SITE.description}</p>
+  </section>
+  <ol class="posts">
+    {posts.map(({ id, data }) => (
+      <li>
+        <h2><a href={`/posts/${id}/`}>{data.title}</a></h2>
+        <p>{data.summary}</p>
+        <p class="meta">{data.stack.join(', ')}</p>
+      </li>
+    ))}
+  </ol>
+</Base>

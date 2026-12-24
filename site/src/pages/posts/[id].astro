@@ -1,0 +1,25 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getPosts } from '../../site';
+
+export async function getStaticPaths() {
+  return (await getPosts()).map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { title, summary, stack } = post.data;
+const { Content, headings } = await render(post);
+const sections = headings.filter(({ depth }) => depth === 2);
+---
+<Base title={title} description={summary}>
+  <article>
+    <header class="post-head">
+      <h1>{title}</h1>
+      <p class="meta">{stack.join(', ')}</p>
+    </header>
+    <nav class="toc" aria-label="목차">
+      <ol>{sections.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}</ol>
+    </nav>
+    <div class="prose"><Content /></div>
+  </article>
+</Base>

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.astro/
+.venv/
+__pycache__/
+.pytest_cache/
+.gradle/
+build/
+.env*
+.DS_Store
+.idea/
+.vscode/
+
+# 로컬에서만 쓰는 것
+ROADMAP.md
+drafts/
+labs/

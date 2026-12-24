@@ -1,0 +1,30 @@
+---
+import '../styles/global.css';
+import '../styles/diagrams.css';
+import { REPO_URL, SITE } from '../site';
+
+interface Props { title?: string; description?: string }
+const { title, description = SITE.description } = Astro.props;
+const pageTitle = title ? `${title} | ${SITE.title}` : `${SITE.title} | ${SITE.author}`;
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title ?? pageTitle} />
+    <meta property="og:description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="/">{SITE.title}</a>
+      {REPO_URL && <a href={REPO_URL}>GitHub</a>}
+    </header>
+    <main><slot /></main>
+    <footer>{SITE.author}</footer>
+  </body>
+</html>
