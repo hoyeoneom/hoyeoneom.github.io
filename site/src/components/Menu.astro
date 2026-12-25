@@ -1,31 +1,12 @@
 ---
-import { getMenu, REPO_URL, SITE } from '../site';
+import { getPosts, REPO_URL, SITE } from '../site';
 
-interface Props { category?: string; subject?: string }
-const { category, subject } = Astro.props;
-const menu = await getMenu();
+const posts = await getPosts();
 ---
 <header class="menu">
   <a class="brand" href="/">{SITE.title}</a>
   <nav aria-label="메뉴">
-    <ul>
-      {menu.map(({ id, name, posts, subjects }) => (
-        <li>
-          <a href={`/${id}/`} aria-current={id === category ? 'true' : undefined}>{name} <span>{posts.length}</span></a>
-          {subjects.some(({ name }) => name) && (
-            <ul>
-              {subjects.map((item) => (
-                <li>
-                  <a href={`/${id}/#${item.id}`} aria-current={id === category && item.name === subject ? 'true' : undefined}>
-                    {item.name} <span>{item.posts.length}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-        </li>
-      ))}
-    </ul>
+    <a href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>Articles <span>{posts.length}</span></a>
   </nav>
   {REPO_URL && <a class="github" href={REPO_URL}>GitHub</a>}
 </header>

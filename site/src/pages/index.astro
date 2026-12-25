@@ -1,17 +1,11 @@
 ---
 import PostList from '../components/PostList.astro';
 import Base from '../layouts/Base.astro';
-import { getMenu, SITE } from '../site';
+import { getPosts } from '../site';
 
-const menu = await getMenu();
+const posts = await getPosts();
 ---
 <Base>
-  <h1 class="lead">{SITE.description}</h1>
-  {menu.map(({ id, name, about, posts }) => (
-    <section class="group">
-      <h2><a href={`/${id}/`}>{name}</a></h2>
-      <p>{about}</p>
-      <PostList posts={posts} level="h3" />
-    </section>
-  ))}
+  <h1 class="list-title">Articles</h1>
+  <PostList posts={posts} />
 </Base>

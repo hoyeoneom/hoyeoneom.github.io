@@ -11,25 +11,22 @@ npm run build    # 글의 머리 정보를 검사하고 dist/에 만든다
 | 경로 | 내용 |
 |---|---|
 | `src/content/posts/` | 글. 파일 이름이 주소가 된다 |
-| `src/site.ts` | 블로그 이름과 소개 문장 |
-| `src/categories.ts` | 왼쪽 메뉴의 이름과 순서, 메뉴마다 붙는 설명 |
+| `src/site.ts` | 블로그 이름과 글을 읽어 오는 함수 |
 | `src/components/Menu.astro` | 왼쪽 메뉴. 좁은 화면에서는 위로 올라간다 |
-| `src/pages/[category].astro` | 메뉴마다 글을 주제별로 모은 화면 |
+| `src/pages/index.astro` | 첫 화면. 글 목록이 번호 순서대로 나온다 |
 | `diagrams.mjs` | 글에 적은 그림을 빌드할 때 HTML로 바꾼다 |
 | `src/styles/diagrams.css` | 그림의 모양 |
 
 ## 글의 머리 정보
 
 ```yaml
-category: stories            # 일하면서 겪은 것은 stories, 따로 공부한 것은 notes, 남의 글이나 영상을 보고 쓴 것은 reviews
-subject: 데이터베이스        # 메뉴 안에서 묶는 주제. 묶을 것이 없으면 적지 않는다
-no: 7                        # 같은 카테고리 안에서 나오는 순서. 주제도 이 순서를 따른다
+no: 7                        # 목록에 나오는 순서
 title: 제목
 summary: 목록에 나오는 두세 문장
 stack: [Python, PostgreSQL]
 ```
 
-`reviews`에는 무엇을 보고 썼는지를 함께 적는다. 글 위에 원문 링크로 나온다.
+다른 사람의 글이나 영상을 보고 썼으면 원문을 함께 적는다. 글 위에 링크로 나온다.
 
 ```yaml
 source:
@@ -37,7 +34,7 @@ source:
   url: https://example.com/talk
 ```
 
-글을 더하면 저장소 첫 화면의 `README.md`에도 제목과 링크를 한 줄 적는다. 빠뜨리면 커밋되지 않는다.
+글을 더하면 저장소 첫 화면의 `README.md`에도 제목과 링크를 한 줄 적는다.
 
 ## 데이터가 들어 있는 표
 
@@ -231,7 +228,3 @@ Limit (actual rows=30) | 30건이 모이면 멈춘다
 ## 그림 코드를 고칠 때
 
 `diagrams.mjs`를 고치면 개발 서버를 다시 시작해야 반영된다. `diagrams.css`는 저장하면 바로 반영된다.
-
-## 커밋하기 전 검사
-
-저장소를 받은 뒤 `git config core.hooksPath .githooks`를 한 번 실행한다. 커밋할 때마다 커밋 이메일, 공개하면 안 되는 말, 비밀값(gitleaks), 저장소 첫 화면의 글 목록을 확인하고, `site/`가 바뀌었으면 빌드까지 해 본다. 하나라도 걸리면 커밋되지 않는다.

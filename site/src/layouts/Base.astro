@@ -4,8 +4,8 @@ import '../styles/diagrams.css';
 import Menu from '../components/Menu.astro';
 import { SITE } from '../site';
 
-interface Props { title?: string; description?: string; category?: string; subject?: string }
-const { title, description = SITE.description, category, subject } = Astro.props;
+interface Props { title?: string; description?: string }
+const { title, description } = Astro.props;
 const pageTitle = title ? `${title} | ${SITE.title}` : `${SITE.title} | ${SITE.author}`;
 ---
 <!doctype html>
@@ -14,14 +14,14 @@ const pageTitle = title ? `${title} | ${SITE.title}` : `${SITE.title} | ${SITE.a
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
-    <meta name="description" content={description} />
+    {description && <meta name="description" content={description} />}
     <meta property="og:title" content={title ?? pageTitle} />
-    <meta property="og:description" content={description} />
+    {description && <meta property="og:description" content={description} />}
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
-    <Menu category={category} subject={subject} />
+    <Menu />
     <div class="page">
       <main><slot /></main>
       <footer>{SITE.author}</footer>

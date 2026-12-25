@@ -1,6 +1,5 @@
 ---
 import { render } from 'astro:content';
-import { CATEGORIES } from '../../categories';
 import Base from '../../layouts/Base.astro';
 import { getPosts } from '../../site';
 
@@ -8,15 +7,15 @@ export async function getStaticPaths() {
   return (await getPosts()).map((post) => ({ params: { id: post.id }, props: { post } }));
 }
 const { post } = Astro.props;
-const { category, subject, title, summary, stack, source } = post.data;
+const { title, summary, stack, source } = post.data;
 const { Content, headings } = await render(post);
 const sections = headings.filter(({ depth }) => depth === 2);
 ---
-<Base title={title} description={summary} category={category} subject={subject}>
+<Base title={title} description={summary}>
   <article>
     <header class="post-head">
       <h1>{title}</h1>
-      <p class="meta"><a class="category" href={`/${category}/`}>{CATEGORIES[category].name}</a>{stack.join(', ')}</p>
+      <p class="meta">{stack.join(', ')}</p>
       {source && <p class="meta">원문 <a href={source.url}>{source.title}</a></p>}
     </header>
     <nav class="toc" aria-label="목차">

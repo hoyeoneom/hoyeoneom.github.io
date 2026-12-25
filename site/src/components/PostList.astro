@@ -1,13 +1,13 @@
 ---
 import type { Post } from '../site';
 
-interface Props { posts: Post[]; level: 'h2' | 'h3' }
-const { posts, level: Heading } = Astro.props;
+interface Props { posts: Post[] }
+const { posts } = Astro.props;
 ---
 <ol class="posts">
   {posts.map(({ id, data }) => (
     <li>
-      <Heading><a href={`/posts/${id}/`}>{data.title}</a></Heading>
+      <h2><a href={`/posts/${id}/`}>{data.title}</a></h2>
       <p>{data.summary}</p>
       <p class="meta">{data.source?.title ?? data.stack.join(', ')}</p>
     </li>
