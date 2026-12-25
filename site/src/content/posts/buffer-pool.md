@@ -1,4 +1,6 @@
 ---
+category: stories
+subject: 데이터베이스
 no: 5
 title: 쿼리 캐시 대신 버퍼 풀을 키운 이유
 summary: 데이터가 몰릴 때마다 Load Average가 10을 넘던 서버를, 소스와 구조를 바꾸지 않고 1 아래로 낮췄다. 쿼리 캐시를 키웠다가 더 느려진 뒤, SELECT와 UPDATE가 InnoDB 안에서 지나가는 길을 따라가며 무엇을 기다리는지 찾고 버퍼 풀과 Redo 로그를 함께 키운 과정이다.

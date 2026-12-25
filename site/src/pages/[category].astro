@@ -1,0 +1,20 @@
+---
+import PostList from '../components/PostList.astro';
+import Base from '../layouts/Base.astro';
+import { getMenu } from '../site';
+
+export async function getStaticPaths() {
+  return (await getMenu()).map((menu) => ({ params: { category: menu.id }, props: menu }));
+}
+const { id, name, about, subjects } = Astro.props;
+---
+<Base title={name} description={about} category={id}>
+  <h1>{name}</h1>
+  <p>{about}</p>
+  {subjects.map((subject) => (
+    <section class="group">
+      {subject.name && <h2 id={subject.id}>{subject.name}</h2>}
+      <PostList posts={subject.posts} level={subject.name ? 'h3' : 'h2'} />
+    </section>
+  ))}
+</Base>
