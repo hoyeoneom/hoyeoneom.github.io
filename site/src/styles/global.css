@@ -103,8 +103,9 @@ code { font-family: var(--mono); }
   .astro-code, .astro-code span { color: var(--shiki-dark) !important; }
 }
 @media (max-width: 30rem) {
-  .prose :is(th, td) { min-width: 6.5rem; padding-right: 1rem; }
+  .prose :is(th, td) { min-width: 6.25rem; padding-right: 1rem; } /* 360px 화면에 세 열이 들어가는 폭 */
   .prose :is(th, td)[style] { min-width: 0; } /* 번호와 숫자 열만 정렬을 적어 둔다 */
+  .prose :is(th, td):last-child { padding-right: 0; } /* 빈 여백 때문에 옆으로 밀리지 않게 한다 */
   .prose p:has(> code:only-child) + table { font-size: .76rem; }
   .prose p:has(> code:only-child) + table :is(th, td) { min-width: 0; padding-inline: .55rem; }
 }
