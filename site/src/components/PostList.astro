@@ -1,0 +1,15 @@
+---
+import type { Post } from '../site';
+
+interface Props { posts: Post[] }
+const { posts } = Astro.props;
+---
+<ol class="posts">
+  {posts.map(({ id, data }) => (
+    <li>
+      <h2><a href={`/posts/${id}/`}>{data.title}</a></h2>
+      <p>{data.summary}</p>
+      <p class="meta">{data.source?.title ?? data.stack.join(', ')}</p>
+    </li>
+  ))}
+</ol>

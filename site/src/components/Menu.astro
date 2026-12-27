@@ -1,0 +1,12 @@
+---
+import { AUTHOR, getPosts, REPO_URL } from '../site';
+
+const posts = await getPosts();
+---
+<header class="menu">
+  <a class="brand" href="/">{AUTHOR}</a>
+  <nav aria-label="메뉴">
+    <a href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>Articles <span>{posts.length}</span></a>
+  </nav>
+  {REPO_URL && <a class="github" href={REPO_URL}>GitHub</a>}
+</header>
